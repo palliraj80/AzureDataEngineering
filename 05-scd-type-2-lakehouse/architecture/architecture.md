@@ -39,7 +39,9 @@ flowchart LR
 
 ## Delta Lake Processing
 
-Bronze and Silver use append or controlled merge writes. Gold uses a natural-version key containing customer ID, effective start date, and attribute hash. Production Delta MERGE operations should first expire current versions and then insert reconstructed historical versions.
+Bronze uses append writes partitioned by source batch. Silver uses controlled append writes after schema validation, deduplication, normalization, and hash enrichment; deleted records remain in Silver so Gold can process tombstones. Gold rebuilds only affected customer timelines, then merges reconstructed versions by customer ID, effective start date, and attribute hash. Reruns update or insert the same natural versions and remove stale versions for affected customers, preventing duplicates while supporting backdated changes.
+
+The notebook and `src/pyspark_scd2.py` adapter use `collect` on the affected Silver key set. This keeps the timeline operation understandable and bounded; high-volume deployments can partition affected keys or use a cluster-side window implementation before increasing the batch scope.
 
 ## Security
 

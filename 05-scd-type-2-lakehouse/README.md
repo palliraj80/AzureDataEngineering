@@ -63,11 +63,11 @@ See [architecture.md](architecture/architecture.md) and [scd-type-2-flow.md](arc
 
 - `config/`: customer source and lakehouse settings
 - `sample_data/`: synthetic initial, update, and late-arriving CSV events
-- `src/`: testable Python implementation
+- `src/`: testable Python implementation, validation, and PySpark Delta adapter
 - `notebooks/`: Databricks Bronze, Silver, and Gold entry points
 - `sql/`: SQL dimension schema and validation queries
 - `adf/`: Azure Data Factory pipeline example
-- `tests/`: change, timeline, and idempotency tests
+- `tests/`: change detection, timeline, validation, and idempotency tests
 - `outputs/`: sample lifecycle and validation artifacts
 
 ## Quick Start
@@ -97,4 +97,8 @@ print(len(v3), sum(row["is_current"] for row in v3))
 PY
 ```
 
-The Azure SQL and ADF artifacts are infrastructure examples. The Python modules are executable locally. Databricks requires a Databricks Runtime with PySpark and Delta Lake.
+The Azure SQL and ADF artifacts are infrastructure examples. The Python modules are executable locally. Databricks requires a Databricks Runtime with PySpark and Delta Lake. The three notebooks implement Bronze append, Silver validation/deduplication, and affected-customer Gold timeline reconstruction. `src/pyspark_scd2.py` adapts the tested reconciliation core to Spark DataFrames and a Delta MERGE.
+
+## Validation
+
+Run source-quality checks with `evaluate_customer_quality` and inspect reconstructed history with `validate_scd_dimension`. The SQL file `sql/validation_queries.sql` contains equivalent Delta/SQL checks for duplicates, overlaps, open-end dates, and deleted active rows.

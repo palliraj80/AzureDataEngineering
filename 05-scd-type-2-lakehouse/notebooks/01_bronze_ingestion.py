@@ -37,3 +37,18 @@ def write_bronze(df, bronze_path, batch_id):
        .option("mergeSchema", "false")
        .save(destination))
     return destination
+
+
+# ADF calls this notebook after setting sourcePath and batchId.
+if 'dbutils' in globals() and dbutils is not None:
+    source_path = widget("sourcePath", "")
+    bronze_path = widget("bronzePath", "abfss://lake@adlslake05dev.dfs.core.windows.net/bronze/customer")
+    batch_id = widget("batchId", "batch-local-001")
+
+    if source_path:
+        if source_path.lower().endswith(".csv"):
+            source_df = spark.read.option("header", "true").option("inferSchema", "true").csv(source_path)
+        else:
+            source_df = spark.read.option("multiLine", "true").json(source_path)
+        bronze_df = ingest_customer_bronze(source_df, batch_id)
+        write_bronze(bronze_df, bronze_path, batch_id)

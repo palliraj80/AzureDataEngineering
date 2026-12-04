@@ -50,6 +50,20 @@ class ScdType2Tests(unittest.TestCase):
         self.assertIn("2026-01-25", start_dates)
         self.assertEqual(customer_versions[-1]["is_current"], True)
 
+    def test_late_arriving_new_customer_is_current(self):
+        initial = apply_scd_type_2([], self.initial, batch_id="initial")
+        result = apply_scd_type_2(initial, self.late, batch_id="late")
+        customer_versions = [row for row in result if row["customer_id"] == "1006"]
+        self.assertEqual(len(customer_versions), 1)
+        self.assertTrue(customer_versions[0]["is_current"])
+
+    def test_unchanged_backdated_record_does_not_create_version(self):
+        initial = apply_scd_type_2([], self.initial, batch_id="initial")
+        unchanged = [dict(self.initial[0], effective_date="2026-01-05")]
+        result = apply_scd_type_2(initial, unchanged, batch_id="late")
+        customer_versions = [row for row in result if row["customer_id"] == "1001"]
+        self.assertEqual(len(customer_versions), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

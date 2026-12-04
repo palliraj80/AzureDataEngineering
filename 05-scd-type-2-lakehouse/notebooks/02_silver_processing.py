@@ -43,3 +43,22 @@ def write_silver(df, silver_path):
        .mode("append")
        .option("mergeSchema", "true")
        .save(silver_path))
+
+
+if 'dbutils' in globals() and dbutils is not None:
+    bronze_path = dbutils.widgets.get("bronzePath")
+    silver_path = dbutils.widgets.get("silverPath")
+
+    try:
+        batch_id = dbutils.widgets.get("batchId")
+    except Exception:
+        batch_id = "batch-local-001"
+    bronze_df = spark.read.format("delta").load(bronze_path)
+    if batch_id:
+        bronze_df = bronze_df.filter(F.col("source_batch_id") == batch_id)
+
+    validate_customer_schema(bronze_df)
+    silver_df = latest_source_row(bronze_df)
+    silver_df = silver_df.filter(F.col("customer_id").isNotNull())
+    silver_df = add_attribute_hash(silver_df)
+    write_silver(silver_df, silver_path)

@@ -150,9 +150,11 @@ def apply_scd_type_2(existing_rows: Iterable[Dict], incoming_rows: Iterable[Dict
     result = build_customer_timeline(
         existing, incoming, attributes, default_end_date, salt
     )
-    affected_ids = {str(row["customer_id"]) for row in incoming}
+    affected_ids = {str(row["customer_id"])
+                     for row in incoming if str(row.get("customer_id", "")).strip()}
     for row in result:
-        row["source_batch_id"] = batch_id
+        if str(row["customer_id"]) in affected_ids:
+            row["source_batch_id"] = batch_id
         row["is_deleted"] = bool(row.get("is_deleted", False))
     return sorted(result, key=lambda row: (
         str(row["customer_id"]), parse_date(row["effective_start_date"])

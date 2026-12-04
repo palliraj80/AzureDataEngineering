@@ -40,6 +40,73 @@ def validate_nulls(rows: Iterable[Dict], columns: Sequence[str]) -> Dict[str, in
     }
 
 
+def validate_scd_dimension(rows: Iterable[Dict], default_end_date: str = "9999-12-31") -> Dict:
+    """Validate core SCD2 invariants for a reconstructed customer dimension."""
+    records = list(rows)
+    current_by_customer = {}
+    overlaps = []
+    duplicate_versions = []
+    seen_versions = set()
+
+    for row in records:
+        customer_id = str(row.get("customer_id", ""))
+        if row.get("is_current"):
+            current_by_customer.setdefault(customer_id, 0)
+            current_by_customer[customer_id] += 1
+
+        natural_key = (
+            customer_id,
+            str(row.get("effective_start_date", "")),
+            str(row.get("attribute_hash", "")),
+        )
+        if natural_key in seen_versions:
+            duplicate_versions.append(natural_key)
+        seen_versions.add(natural_key)
+
+    for customer_id in sorted({str(row.get("customer_id", "")) for row in records}):
+        if customer_id == "":
+            continue
+        versions = sorted(
+            (row for row in records if str(row.get("customer_id", "")) == customer_id),
+            key=lambda row: str(row.get("effective_start_date", "")),
+        )
+        previous_end = None
+        for row in versions:
+            start = str(row.get("effective_start_date", ""))
+            end = str(row.get("effective_end_date", ""))
+            if previous_end is not None and previous_end >= start:
+                overlaps.append((customer_id, start))
+            previous_end = end
+
+    active_without_open_end = sum(
+        1 for row in records
+        if row.get("is_current") and str(row.get("effective_end_date")) != default_end_date
+    )
+    deleted_with_active_row = sum(
+        1 for row in records
+        if row.get("is_deleted") and row.get("is_current")
+    )
+
+    failed = bool(
+        duplicate_versions
+        or overlaps
+        or active_without_open_end
+        or deleted_with_active_row
+        or any(count > 1 for count in current_by_customer.values())
+    )
+    return {
+        "rows_checked": len(records),
+        "duplicate_versions": len(set(duplicate_versions)),
+        "overlaps": len(overlaps),
+        "active_without_open_end": active_without_open_end,
+        "deleted_with_active_row": deleted_with_active_row,
+        "multiple_current_customers": sum(
+            1 for count in current_by_customer.values() if count > 1
+        ),
+        "status": "FAILED" if failed else "PASSED",
+    }
+
+
 def evaluate_customer_quality(rows: Iterable[Dict], rules: Dict) -> Dict:
     """Return a structured quality result suitable for audit storage."""
     records = list(rows)
