@@ -1,14 +1,23 @@
 {
   "environment": "dev",
   "metadata_database": "metadata_db",
-  "bronze_root": "abfss://lake@<storage-account>.dfs.core.windows.net/bronze",
-  "silver_root": "abfss://lake@<storage-account>.dfs.core.windows.net/silver",
-  "gold_root": "abfss://lake@<storage-account>.dfs.core.windows.net/gold",
-  "checkpoint_root": "abfss://lake@<storage-account>.dfs.core.windows.net/checkpoints",
+  "metadata_server": "sql-metadata-dev.database.windows.net",
+  "metadata_port": 1433,
+  "metadata_connection_secret_name": "sql-metadata-connection",
+  "storage_account": "adlslake04dev",
+  "bronze_root": "abfss://lake@adlslake04dev.dfs.core.windows.net/bronze",
+  "silver_root": "abfss://lake@adlslake04dev.dfs.core.windows.net/silver",
+  "gold_root": "abfss://lake@adlslake04dev.dfs.core.windows.net/gold",
+  "checkpoint_root": "abfss://lake@adlslake04dev.dfs.core.windows.net/checkpoints",
+  "rejected_root": "abfss://lake@adlslake04dev.dfs.core.windows.net/rejected",
   "watermark_timezone": "UTC",
   "default_batch_size": 50000,
   "max_parallel_tables": 12,
   "retry_count": 3,
   "retry_backoff_seconds": 30,
-  "key_vault_name": "<key-vault-name>"
+  "key_vault_name": "kv-adf-ingestion-dev",
+  "managed_identity_auth": true,
+  "purge_audit_days": 365,
+  "enable_schema_evolution": false,
+  "log_level": "INFO"
 }

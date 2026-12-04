@@ -24,3 +24,23 @@ CREATE TABLE dbo.IngestionSourceMetadata (
 );
 
 CREATE INDEX ix_metadata_active ON dbo.IngestionSourceMetadata (is_enabled, batch_group);
+CREATE INDEX ix_metadata_environment ON dbo.IngestionSourceMetadata (source_connection, is_enabled);
+GO
+
+/* Add one row per source table. This sample is valid for SQL Server and Synapse control databases. */
+CREATE OR ALTER PROCEDURE dbo.usp_GetActiveSourceMetadata
+    @batch_group INT = NULL,
+    @environment_name NVARCHAR(32) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT source_id, source_name, source_type, source_connection, database_name,
+           schema_name, table_name, load_type, watermark_column, watermark_type,
+           business_key, partition_columns, target_layer, target_table,
+           dq_profile, batch_group, max_parallelism, is_enabled
+    FROM dbo.IngestionSourceMetadata
+    WHERE is_enabled = 1
+      AND (@batch_group IS NULL OR batch_group = @batch_group)
+    ORDER BY batch_group, source_id;
+END;
+GO

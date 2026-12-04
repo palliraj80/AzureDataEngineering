@@ -34,6 +34,20 @@ outputs/      Deployment notes and sample execution artifacts
 tests/        Unit tests for core framework behavior
 ```
 
+## Scaling Beyond 400 Tables
+
+ADF should use metadata batch groups to divide sources across controlled foreach concurrency. The framework supports 400+ metadata rows without table-specific pipelines: metadata supplies the source connection, database/schema/table, load mode, watermark, business keys, target, partitioning, retry policy, and quality profile. Batch groups provide isolation for source systems and workload intensity.
+
+The JSON catalog is a demonstration control-plane dataset. In production, `dbo.IngestionSourceMetadata` is the system of record and ADF lookup activities retrieve enabled rows dynamically. SQL changes require no ADF pipeline redeployment.
+
+## Restart and Recovery
+
+- A retry reruns the source with the committed watermark, not the pending candidate.
+- A successful Delta MERGE commits the candidate watermark atomically.
+- A failed MERGE or quality validation leaves committed state unchanged.
+- ADF can restart an individual batch or source by batch/source ID.
+- Bronze preserves source batch traceability and enables replay.
+
 ## Quick Start
 
 1. Deploy SQL objects from `sql/` to a metadata database.
