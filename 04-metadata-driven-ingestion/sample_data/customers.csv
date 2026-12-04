@@ -1,0 +1,3 @@
+CustomerId,CustomerName,Email,RegionCode,UpdatedAt
+42,Contoso Retail,orders@contoso.example,US,2026-12-01T08:00:00Z
+43,Fabrikam Foods,billing@fabrikam.example,EU,2026-12-02T14:20:00Z

@@ -1,0 +1,44 @@
+{
+  "name": "pl_full_load",
+  "properties": {
+    "parameters": {
+      "sourceMetadata": {"type": "Object"},
+      "batchId": {"type": "String"}
+    },
+    "activities": [
+      {
+        "name": "LogFullLoadStarted",
+        "type": "StoredProcedure",
+        "typeProperties": {
+          "storedProcedureName": "dbo.usp_StartIngestionAudit",
+          "storedProcedureParameters": {
+            "batch_id": {"value": "@pipeline().parameters.batchId", "type": "String"},
+            "source_id": {"value": "@pipeline().parameters.sourceMetadata.source_id", "type": "Int32"},
+            "load_type": {"value": "full", "type": "String"}
+          }
+        }
+      },
+      {
+        "name": "CopyFullLoadToBronze",
+        "type": "Copy",
+        "dependsOn": [{"activity": "LogFullLoadStarted", "dependencyConditions": ["Succeeded"]}],
+        "policy": {"retry": 3, "retryIntervalInSeconds": 30},
+        "typeProperties": {
+          "source": {"type": "SqlSource", "sqlReaderQuery": "@concat('SELECT *, ''', pipeline().parameters.batchId, ''' AS _batch_id, SYSUTCDATETIME() AS _ingested_at FROM ', pipeline().parameters.sourceMetadata.schema_name, '.', pipeline().parameters.sourceMetadata.table_name)"},
+          "sink": {"type": "DeltaSink", "formatSettings": {"type": "DeltaFormat"}},
+          "enableStaging": true
+        }
+      },
+      {
+        "name": "RunBronzeNotebook",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "CopyFullLoadToBronze", "dependencyConditions": ["Succeeded"]}],
+        "typeProperties": {
+          "notebookPath": "/Shared/04-metadata-driven-ingestion/01_bronze_ingestion",
+          "baseParameters": {"sourceMetadata": "@string(pipeline().parameters.sourceMetadata)", "batchId": "@pipeline().parameters.batchId", "loadType": "full"}
+        }
+      }
+    ],
+    "annotations": ["full-load-example"]
+  }
+}

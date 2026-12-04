@@ -1,0 +1,62 @@
+{
+  "name": "pl_master_metadata_ingestion",
+  "properties": {
+    "description": "Reads active table metadata and fans out controlled batches.",
+    "parameters": {
+      "environment": {"type": "String", "defaultValue": "dev"},
+      "batchGroup": {"type": "Int", "defaultValue": 1},
+      "batchId": {"type": "String", "defaultValue": "@{pipeline().RunId}"}
+    },
+    "activities": [
+      {
+        "name": "LookupActiveSources",
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT * FROM dbo.IngestionSourceMetadata WHERE is_enabled = 1 AND batch_group = @{pipeline().parameters.batchGroup}"
+          },
+          "dataset": {"referenceName": "ds_metadata_control", "type": "DatasetReference"},
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "ForEachSource",
+        "type": "ForEach",
+        "dependsOn": [{"activity": "LookupActiveSources", "dependencyConditions": ["Succeeded"]}],
+        "typeProperties": {
+          "items": "@activity('LookupActiveSources').output.value",
+          "batchCount": 12,
+          "activities": [
+            {
+              "name": "ExecuteLoadType",
+              "type": "IfCondition",
+              "typeProperties": {
+                "expression": "@equals(item().load_type, 'incremental')",
+                "ifTrueActivities": [{
+                  "name": "RunIncremental",
+                  "type": "ExecutePipeline",
+                  "typeProperties": {
+                    "pipeline": {"referenceName": "pl_incremental_load", "type": "PipelineReference"},
+                    "waitOnCompletion": true,
+                    "parameters": {"sourceMetadata": "@item()", "batchId": "@pipeline().parameters.batchId"}
+                  }
+                }],
+                "ifFalseActivities": [{
+                  "name": "RunFull",
+                  "type": "ExecutePipeline",
+                  "typeProperties": {
+                    "pipeline": {"referenceName": "pl_full_load", "type": "PipelineReference"},
+                    "waitOnCompletion": true,
+                    "parameters": {"sourceMetadata": "@item()", "batchId": "@pipeline().parameters.batchId"}
+                  }
+                }]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "annotations": ["metadata-driven", "production-example"]
+  }
+}

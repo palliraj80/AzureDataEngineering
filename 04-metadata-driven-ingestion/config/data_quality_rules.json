@@ -1,0 +1,31 @@
+{
+  "profiles": {
+    "transactional": {
+      "null_checks": ["OrderId", "CustomerId", "OrderDate", "ModifiedAt"],
+      "duplicate_keys": ["OrderId"],
+      "required_columns": ["OrderId", "CustomerId", "OrderDate", "TotalAmount", "ModifiedAt"],
+      "data_types": {"OrderId": "integer", "CustomerId": "integer", "TotalAmount": "decimal", "ModifiedAt": "datetime"},
+      "fail_on_error": true,
+      "max_null_percentage": 0.0,
+      "max_duplicate_percentage": 0.01
+    },
+    "dimension": {
+      "null_checks": ["CustomerId", "Email"],
+      "duplicate_keys": ["CustomerId"],
+      "required_columns": ["CustomerId", "CustomerName", "Email", "UpdatedAt"],
+      "data_types": {"CustomerId": "integer", "UpdatedAt": "datetime"},
+      "fail_on_error": true,
+      "max_null_percentage": 5.0,
+      "max_duplicate_percentage": 0.0
+    },
+    "reference": {
+      "null_checks": ["CurrencyCode", "CurrencyName"],
+      "duplicate_keys": ["CurrencyCode"],
+      "required_columns": ["CurrencyCode", "CurrencyName"],
+      "data_types": {"CurrencyCode": "string", "CurrencyName": "string"},
+      "fail_on_error": true,
+      "max_null_percentage": 0.0,
+      "max_duplicate_percentage": 0.0
+    }
+  }
+}

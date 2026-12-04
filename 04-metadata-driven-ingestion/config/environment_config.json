@@ -1,0 +1,14 @@
+{
+  "environment": "dev",
+  "metadata_database": "metadata_db",
+  "bronze_root": "abfss://lake@<storage-account>.dfs.core.windows.net/bronze",
+  "silver_root": "abfss://lake@<storage-account>.dfs.core.windows.net/silver",
+  "gold_root": "abfss://lake@<storage-account>.dfs.core.windows.net/gold",
+  "checkpoint_root": "abfss://lake@<storage-account>.dfs.core.windows.net/checkpoints",
+  "watermark_timezone": "UTC",
+  "default_batch_size": 50000,
+  "max_parallel_tables": 12,
+  "retry_count": 3,
+  "retry_backoff_seconds": 30,
+  "key_vault_name": "<key-vault-name>"
+}

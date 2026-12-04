@@ -1,0 +1,9 @@
+{
+  "batch_id": "c1e0b6fa-7f3d-4ee7-a6b1-a9140e9b17a5",
+  "status": "SUCCESS",
+  "results": [
+    {"source_name": "erp_orders", "status": "SUCCESS", "load_type": "incremental", "rows_read": 125400, "rows_written": 125400},
+    {"source_name": "crm_customers", "status": "SUCCESS", "load_type": "incremental", "rows_read": 4821, "rows_written": 4800},
+    {"source_name": "finance_currency", "status": "SUCCESS", "load_type": "full", "rows_read": 180, "rows_written": 180}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "pl_incremental_load",
+  "properties": {
+    "parameters": {
+      "sourceMetadata": {"type": "Object"},
+      "batchId": {"type": "String"}
+    },
+    "activities": [
+      {
+        "name": "LookupLastWatermark",
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "@concat('SELECT COALESCE(last_watermark, ''1900-01-01T00:00:00Z'') AS last_watermark FROM dbo.IngestionWatermark WHERE source_id = ', string(pipeline().parameters.sourceMetadata.source_id))"
+          },
+          "dataset": {"referenceName": "ds_metadata_control", "type": "DatasetReference"},
+          "firstRowOnly": true
+        }
+      },
+      {
+        "name": "CopyIncrementalToBronze",
+        "type": "Copy",
+        "dependsOn": [{"activity": "LookupLastWatermark", "dependencyConditions": ["Succeeded"]}],
+        "policy": {"retry": 3, "retryIntervalInSeconds": 30},
+        "typeProperties": {
+          "source": {
+            "type": "SqlSource",
+            "sqlReaderQuery": "@concat('SELECT * FROM ', pipeline().parameters.sourceMetadata.schema_name, '.', pipeline().parameters.sourceMetadata.table_name, ' WHERE ', pipeline().parameters.sourceMetadata.watermark_column, ' > ''', activity('LookupLastWatermark').output.firstRow.last_watermark, '''')"
+          },
+          "sink": {"type": "DeltaSink", "formatSettings": {"type": "DeltaFormat"}},
+          "enableStaging": true
+        }
+      },
+      {
+        "name": "RunIncrementalNotebook",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "CopyIncrementalToBronze", "dependencyConditions": ["Succeeded"]}],
+        "typeProperties": {
+          "notebookPath": "/Shared/04-metadata-driven-ingestion/01_bronze_ingestion",
+          "baseParameters": {"sourceMetadata": "@string(pipeline().parameters.sourceMetadata)", "batchId": "@pipeline().parameters.batchId", "loadType": "incremental", "lastWatermark": "@activity('LookupLastWatermark').output.firstRow.last_watermark"}
+        }
+      }
+    ],
+    "annotations": ["incremental-load-example"]
+  }
+}
