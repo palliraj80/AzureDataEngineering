@@ -1,0 +1,16 @@
+SCD Type 2 local validation
+===========================
+Unit tests: 11 passed
+Python syntax: passed
+JSON configuration: passed
+ADF pipeline JSON: passed
+CSV fixtures: 4 initial, 5 update, 3 late-arriving rows
+
+Covered behaviors:
+- Initial customer insertion
+- Sequential multiple changes for one customer
+- Duplicate source deduplication
+- Customer deletion with no current row
+- Late-arriving backdated change
+- Deterministic surrogate keys
+- Rerun idempotency

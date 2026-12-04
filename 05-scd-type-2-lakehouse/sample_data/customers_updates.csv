@@ -1,0 +1,6 @@
+customer_id,customer_name,email,city,state,customer_segment,effective_date,last_modified,is_deleted
+1001,Aisha Patel,aisha.patel@contoso.example,Dallas,TX,Consumer,2026-02-15,2026-02-15T14:20:00Z,false
+1001,Aisha Patel,aisha.patel@fabrikam.example,Dallas,TX,Premium,2026-03-01,2026-03-01T16:05:00Z,false
+1002,Marcus Lee,marcus.lee@contoso.example,Seattle,WA,Small Business,2026-03-10,2026-03-10T12:00:00Z,true
+1005,Noah Williams,noah.williams@contoso.example,Denver,CO,Consumer,2026-03-12,2026-03-12T09:30:00Z,false
+1005,Noah Williams,noah.williams@contoso.example,Denver,CO,Consumer,2026-03-12,2026-03-12T09:30:00Z,false

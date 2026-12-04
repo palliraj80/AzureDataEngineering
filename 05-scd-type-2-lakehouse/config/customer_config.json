@@ -1,0 +1,38 @@
+{
+  "environment": "dev",
+  "batch_id": "batch-2026-12-04-001",
+  "source": {
+    "customer_id_column": "customer_id",
+    "effective_date_column": "effective_date",
+    "modified_timestamp_column": "last_modified",
+    "deleted_flag_column": "is_deleted",
+    "tracked_attributes": [
+      "customer_name",
+      "email",
+      "city",
+      "state",
+      "customer_segment"
+    ]
+  },
+  "lakehouse": {
+    "storage_account": "adlslake05dev",
+    "bronze_root": "abfss://lake@adlslake05dev.dfs.core.windows.net/bronze/customer",
+    "silver_root": "abfss://lake@adlslake05dev.dfs.core.windows.net/silver/customer",
+    "gold_root": "abfss://lake@adlslake05dev.dfs.core.windows.net/gold/dim_customer",
+    "checkpoint_root": "abfss://lake@adlslake05dev.dfs.core.windows.net/checkpoints/scd_customer"
+  },
+  "scd": {
+    "surrogate_key_strategy": "deterministic_sha256",
+    "late_arrival_policy": "rebuild_affected_customer_timeline",
+    "deleted_record_policy": "expire_active_version",
+    "effective_end_default": "9999-12-31",
+    "merge_key": ["customer_id", "effective_start_date", "attribute_hash"],
+    "batch_column": "source_batch_id"
+  },
+  "quality": {
+    "required_columns": ["customer_id", "customer_name", "email", "city", "state", "customer_segment", "effective_date", "last_modified"],
+    "unique_key": ["customer_id", "effective_date", "last_modified"],
+    "allow_duplicate_source_rows": true,
+    "email_regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  }
+}

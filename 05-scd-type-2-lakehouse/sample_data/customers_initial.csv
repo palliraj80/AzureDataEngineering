@@ -1,0 +1,5 @@
+customer_id,customer_name,email,city,state,customer_segment,effective_date,last_modified,is_deleted
+1001,Aisha Patel,aisha.patel@contoso.example,Austin,TX,Consumer,2026-01-10,2026-01-10T08:00:00Z,false
+1002,Marcus Lee,marcus.lee@contoso.example,Seattle,WA,Small Business,2026-01-10,2026-01-10T09:15:00Z,false
+1003,Elena Rivera,elena.rivera@contoso.example,Miami,FL,Consumer,2026-01-12,2026-01-12T10:30:00Z,false
+1004,Jordan Kim,jordan.kim@contoso.example,Boston,MA,Employee,2026-01-15,2026-01-15T11:45:00Z,false

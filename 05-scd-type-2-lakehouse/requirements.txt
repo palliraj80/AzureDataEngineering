@@ -1,0 +1,7 @@
+# Local test dependencies
+pytest>=8.0,<9
+
+# Azure Databricks Runtime supplies pyspark and Delta Lake.
+# Add these only for a Databricks/local integration environment:
+# pyspark>=3.5,<4
+# delta-spark>=3.2,<4

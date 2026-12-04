@@ -1,0 +1,56 @@
+{
+  "name": "pl_scd_type2_customer_dimension",
+  "properties": {
+    "description": "ADF integration example: copy customer changes to Bronze, then run Silver and SCD Gold Databricks notebooks.",
+    "parameters": {
+      "batchId": {"type": "String"},
+      "sourcePath": {"type": "String"},
+      "bronzePath": {"type": "String", "defaultValue": "abfss://lake@adlslake05dev.dfs.core.windows.net/bronze/customer"},
+      "silverPath": {"type": "String", "defaultValue": "abfss://lake@adlslake05dev.dfs.core.windows.net/silver/customer"},
+      "goldPath": {"type": "String", "defaultValue": "abfss://lake@adlslake05dev.dfs.core.windows.net/gold/dim_customer"}
+    },
+    "activities": [
+      {
+        "name": "RunBronzeIngestion",
+        "type": "DatabricksNotebook",
+        "policy": {"retry": 3, "retryIntervalInSeconds": 30},
+        "typeProperties": {
+          "notebookPath": "/Shared/05-scd-type-2-lakehouse/01_bronze_ingestion",
+          "baseParameters": {
+            "batchId": "@pipeline().parameters.batchId",
+            "sourcePath": "@pipeline().parameters.sourcePath",
+            "bronzePath": "@pipeline().parameters.bronzePath"
+          }
+        }
+      },
+      {
+        "name": "RunSilverProcessing",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "RunBronzeIngestion", "dependencyConditions": ["Succeeded"]}],
+        "policy": {"retry": 3, "retryIntervalInSeconds": 30},
+        "typeProperties": {
+          "notebookPath": "/Shared/05-scd-type-2-lakehouse/02_silver_processing",
+          "baseParameters": {
+            "bronzePath": "@pipeline().parameters.bronzePath",
+            "silverPath": "@pipeline().parameters.silverPath"
+          }
+        }
+      },
+      {
+        "name": "RunScdType2Gold",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "RunSilverProcessing", "dependencyConditions": ["Succeeded"]}],
+        "policy": {"retry": 2, "retryIntervalInSeconds": 30},
+        "typeProperties": {
+          "notebookPath": "/Shared/05-scd-type-2-lakehouse/03_scd_type_2_gold",
+          "baseParameters": {
+            "silverPath": "@pipeline().parameters.silverPath",
+            "goldPath": "@pipeline().parameters.goldPath",
+            "batchId": "@pipeline().parameters.batchId"
+          }
+        }
+      }
+    ],
+    "annotations": ["scd-type-2", "customer-dimension", "enterprise-example"]
+  }
+}

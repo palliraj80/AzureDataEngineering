@@ -1,0 +1,23 @@
+{
+  "batch_id": "demo-scd2-2026-12-04",
+  "initial_rows": 4,
+  "initial_current_rows": 4,
+  "multiple_change_customer": {
+    "customer_id": "1001",
+    "expected_versions": 3,
+    "states": [
+      {"effective_start_date": "2026-01-10", "effective_end_date": "2026-02-14", "city": "Austin", "segment": "Consumer"},
+      {"effective_start_date": "2026-02-15", "effective_end_date": "2026-02-28", "city": "Dallas", "segment": "Consumer"},
+      {"effective_start_date": "2026-03-01", "effective_end_date": "9999-12-31", "city": "Dallas", "segment": "Premium"}
+    ]
+  },
+  "late_arriving_state": {
+    "customer_id": "1001",
+    "effective_start_date": "2026-01-25",
+    "city": "Austin",
+    "segment": "Premium"
+  },
+  "deleted_customer": "1002",
+  "duplicate_source_customer": "1005",
+  "rerun_status": "IDEMPOTENT"
+}
